@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Weather App</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --sky-deep:   #0a1628;
+      --sky-mid:    #1a2f4e;
+      --sky-card:   rgba(255,255,255,0.06);
+      --accent:     #38bdf8;
+      --accent-glow:rgba(56,189,248,0.25);
+      --text:       #e2eaf4;
+      --muted:      #7fa4c4;
+      --radius:     20px;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--sky-deep);
+      background-image:
+        radial-gradient(ellipse 80% 60% at 50% -10%, rgba(56,189,248,0.18) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 80% 80%, rgba(99,102,241,0.12) 0%, transparent 60%);
+background: linear-gradient(135deg, #0a1525 0%, #1a2f4e 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Inter', sans-serif;
+      color: var(--text);
+      padding: 2rem 1rem;
+    }
+.div1{
+  border-radius: 20px;
+  background-color: #1a2f4e8b;
+
+  padding: 25px;
+  width: 650px;
+}
+
+    .header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+    .header h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: #fff;
+    }
+    .header h1 span { color: var(--accent); }
+    .header p {
+      margin-top: 0.4rem;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .search-wrap {
+      display: flex;
+      gap: 0.6rem;
+      width: 100%;
+      max-width: 480px;
+      margin-bottom: 2rem;
+      margin: auto;
+    }
+    .search-wrap input {
+      flex: 1;
+      background: var(--sky-card);
+      border: 1px solid rgba(56,189,248,0.25);
+      border-radius: var(--radius);
+      padding: 0.85rem 1.2rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 1rem;
+      color: var(--text);
+      outline: none;
+      backdrop-filter: blur(8px);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .search-wrap input::placeholder { color: var(--muted); }
+    .search-wrap input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .search-wrap button {
+      background: var(--accent);
+      border: none;
+      border-radius: var(--radius);
+      padding: 0.85rem 1.4rem;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--sky-deep);
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+      white-space: nowrap;
+    }
+    .search-wrap button:hover { opacity: 0.9; transform: translateY(-1px); }
+    .search-wrap button:active { transform: translateY(0); }
+
+    .loader {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.8rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .loader.show { display: flex; }
+    .spinner {
+      width: 36px; height: 36px;
+      border: 3px solid rgba(56,189,248,0.2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error-msg {
+      display: none;
+      background: rgba(239,68,68,0.12);
+      border: 1px solid rgba(239,68,68,0.35);
+      border-radius: 12px;
+      padding: 0.75rem 1.2rem;
+      color: #fca5a5;
+      font-size: 0.9rem;
+      max-width: 480px;
+      text-align: center;
+    }
+    .error-msg.show { display: block; }
+
+    .card {
+      display: none;
+      width: 100%;
+      max-width: 480px;
+      background: var(--sky-card);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 28px;
+      padding: 2rem;
+      backdrop-filter: blur(16px);
+      animation: fadeUp 0.4s ease both;
+      margin: auto;
+      margin-top: 20px;
+    }
+    .card.show { display: block; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .info-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .info-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 0.9rem 1.2rem;
+      animation: fadeUp 0.4s ease both;
+    }
+    .info-row:nth-child(1) { animation-delay: 0.05s; }
+    .info-row:nth-child(2) { animation-delay: 0.10s; }
+    .info-row:nth-child(3) { animation-delay: 0.15s; }
+    .info-row:nth-child(4) { animation-delay: 0.20s; }
+
+    .info-icon {
+      font-size: 1.4rem;
+      width: 36px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .info-content {}
+    .info-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 500;
+    }
+    .info-value {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #fff;
+      margin-top: 0.1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="div1">
+     <div class="header">
+    <h1>🌤 Weather<span>App</span></h1>
+    <p>Real-time weather, wherever you are</p>
+  </div>
+
+  <div class="search-wrap">
+    <input id="cityInput" type="text" placeholder="Enter a city… e.g. Cairo" />
+    <button id="searchBtn">Get Weather</button>
+  </div>
+
+  <div class="loader" id="loader">
+    <div class="spinner"></div>
+    <span>Fetching weather…</span>
+  </div>
+
+  <div class="error-msg" id="errorMsg"></div>
+
+  <div class="card" id="card">
+    <div class="card-title">🌤 Weather Results</div>
+    <div class="info-list">
+      <div class="info-row">
+        <div class="info-icon">📍</div>
+        <div class="info-content">
+          <div class="info-label">Country</div>
+          <div class="info-value" id="valCountry">—</div>
+        </div>
+      </div>
+      <div class="info-row">
+        <div class="info-icon">🌐</div>
+        <div class="info-content">
+          <div class="info-label">Latitude</div>
+          <div class="info-value" id="valLat">—</div>
+        </div>
+      </div>
+      <div class="info-row">
+        <div class="info-icon">🌐</div>
+        <div class="info-content">
+          <div class="info-label">Longitude</div>
+          <div class="info-value" id="valLon">—</div>
+        </div>
+      </div>
+      <div class="info-row">
+        <div class="info-icon">🌡️</div>
+        <div class="info-content">
+          <div class="info-label">Temperature</div>
+          <div class="info-value" id="valTemp">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  </div>
+
+ 
+  <script>
+    const input  = document.getElementById('cityInput');
+    const btn    = document.getElementById('searchBtn');
+    const loader = document.getElementById('loader');
+    const errBox = document.getElementById('errorMsg');
+    const card   = document.getElementById('card');
+
+    function reset() {
+      loader.classList.remove('show');
+      errBox.classList.remove('show');
+      card.classList.remove('show');
+    }
+
+    async function fetchWeather() {
+      const city = input.value.trim();
+      if (!city) return;
+      reset();
+      loader.classList.add('show');
+
+      try {
+        const res  = await fetch(`/weather?address=${encodeURIComponent(city)}`);
+        const data = await res.json();
+        loader.classList.remove('show');
+
+        if (data.error) {
+          errBox.textContent = data.error;
+          errBox.classList.add('show');
+          return;
+        }
+
+        document.getElementById('valCountry').textContent = data.country     || '—';
+        document.getElementById('valLat').textContent     = data.latitude    || '—';
+        document.getElementById('valLon').textContent     = data.longitude   || '—';
+        document.getElementById('valTemp').textContent    = data.temperature != null ? data.temperature + ' °C' : '—';
+
+        card.classList.remove('show');
+        void card.offsetWidth;
+        card.classList.add('show');
+
+      } catch (err) {
+        loader.classList.remove('show');
+        errBox.textContent = 'Network error – please try again.';
+        errBox.classList.add('show');
+      }
+    }
+
+    btn.addEventListener('click', fetchWeather);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') fetchWeather(); });
+  </script>
+
+</body>
+</html>
